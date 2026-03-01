@@ -1,0 +1,1327 @@
+{
+  "name": "Project 6 Data Governor",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1216,
+        -432
+      ],
+      "id": "f333cb6a-1870-49a9-951d-c0d23011ab1c",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "content": "## Investigate the DB and list down the issues\n\n",
+        "height": 512,
+        "width": 640
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1056,
+        -512
+      ],
+      "id": "9d2ad6e0-275e-4120-a469-f9931b6cdd6f",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Fix the Issue using SQL \n\n",
+        "height": 624,
+        "width": 944,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        512,
+        -528
+      ],
+      "id": "28fa10b3-f767-406e-b93b-6e12c2783766",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Create an executive summary \n\n",
+        "height": 480,
+        "width": 1104,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        128
+      ],
+      "id": "f4b0b59f-412e-4c06-be5a-14ec82701585",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Initial Approval process\n\n\n",
+        "height": 528,
+        "width": 720,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        -512
+      ],
+      "id": "94d57412-b562-4a8b-bc8c-8f2e5b517c8c",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {
+          "maxTokensToSample": 8192
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -1024,
+        -224
+      ],
+      "id": "d70e0202-a7d7-404b-8c42-098b18be14da",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "oObBXGrt3lwQNSFQ",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to get the table schema details",
+        "operation": "executeQuery",
+        "query": "SELECT\n    table_name,\n    column_name,\n    data_type,\n    is_nullable\nFROM\n    information_schema.columns\nWHERE\n    table_schema = 'public' -- Or your specific schema name\nORDER BY\n    table_name,\n    ordinal_position;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        -736,
+        -208
+      ],
+      "id": "a273f061-fa94-4ae9-815c-53115ac9bf75",
+      "name": "Execute a SQL query in Postgres",
+      "notesInFlow": false,
+      "credentials": {
+        "postgres": {
+          "id": "LwhTAMLDBR3NnMBo",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Call this tool to execute the generated Postgres SQL query and get the data",
+        "workflowId": {
+          "__rl": true,
+          "value": "OErXoEkpeoVkHHvx",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/OErXoEkpeoVkHHvx",
+          "cachedResultName": "sql_query_executor"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "sql_query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('sql_query', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "sql_query"
+          ],
+          "schema": [
+            {
+              "id": "sql_query",
+              "displayName": "sql_query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        -896,
+        -192
+      ],
+      "id": "eb48d7e5-a6a7-45e8-a5e1-22b7d8e320db",
+      "name": "Call 'sql_query_executor'"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"issues\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"issue_id\": { \"type\": \"string\" },\n          \"category\": { \"type\": \"string\" },\n          \"description\": { \"type\": \"string\" },\n          \"sample_values\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } },\n          \"suggestion\": { \"type\": \"string\" }\n        }\n      }\n    }\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -544,
+        -192
+      ],
+      "id": "33c91eb0-e2dc-4d59-b871-2b3bcfbe7747",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "sambhavnath268@gmail.com",
+        "subject": "Issues found - Need 10 minutes",
+        "message": "=Sambhav,\nI have found {{ $('Filter').all().length }}  the issues, please approve this with a \"YES\" when you have 10 minutes so that I can send the isssues one by one for your review.\n\nThanks\nPeter",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Yes",
+            "disapproveLabel": "No"
+          }
+        },
+        "options": {
+          "appendAttribution": true
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -288,
+        -160
+      ],
+      "id": "700a9f26-7610-4caf-9aad-8aa14b6ce7a7",
+      "name": "Send message and wait for response",
+      "webhookId": "2b7fb2a6-d5d6-4816-8cfd-cb6c6c6b3f85",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "UA85K9JPnO4XTVvU",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.issues",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        -432
+      ],
+      "id": "933709f8-370d-415c-9446-9b43a81e3fb0",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "053ece7a-cf61-4666-b16e-aa8638a3009c",
+              "leftValue": "={{ $json.category }}",
+              "rightValue": "Fixable with SQL",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -240,
+        -448
+      ],
+      "id": "b7ee6172-b412-4b96-bdfa-b0079a65343d",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a705caaa-76a6-4bc3-bc29-21f8d6966cef",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -32,
+        -336
+      ],
+      "id": "8843b7c5-f1f1-49c5-8f00-4fa8666f7706",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        176,
+        -160
+      ],
+      "id": "47b1ce71-6d46-4765-96cb-1a167f02fe30",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cbc4ca85-6ef2-4ffb-9f96-77e5f7622d24",
+              "name": "issue_items",
+              "value": "={{ $('Filter').all()}}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        176,
+        -432
+      ],
+      "id": "7cd2fc57-1990-4591-ae24-a71cfdbad1da",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "sambhavnath268@gmail.com",
+        "subject": "Approval Needed - Data Quality Fix",
+        "message": "=Sambahv,\n\nWe've detected a data-quality issue in the AtliQ database:\n\nIssue ID - {{ $json.json.issue_id }}\n\nDescription - {{ $json.json.description }}\n\nSuggestion: {{ $json.json.suggestion }}\n\nWe plan to apply this fix by running a SQL query directly on the. Please review and let us know if you approve so we can proceed.\n\nRegards, \nData Fixer",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {
+          "appendAttribution": true
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        592,
+        -80
+      ],
+      "id": "f5016903-8c12-4d07-a329-afb8e98e672f",
+      "name": "Send message and wait for response1",
+      "webhookId": "371e08d2-62e6-43cd-8788-448beae75228",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "UA85K9JPnO4XTVvU",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "issue_items",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        384,
+        -432
+      ],
+      "id": "2e704166-9220-47ca-aba6-7c5ae58ba9e3",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        640,
+        -480
+      ],
+      "id": "8504916c-bb5e-4ed5-b084-3435884e953c",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "24647f14-6c66-4556-a268-7e5a62b7e4ce",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1216,
+        -80
+      ],
+      "id": "133ce820-c0d9-49fa-b519-d9106219548f",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here are the issue details\n\nIssue ID - {{ $('Loop Over Items').item.json.json.issue_id }}\n\nCategory - {{ $('Loop Over Items').item.json.json.category }}\n\nDescription - {{ $('Loop Over Items').item.json.json.description }}\n\nSample Values - {{ $('Loop Over Items').item.json.json.sample_values }}\n\nSuggestion - {{ $('Loop Over Items').item.json.json.suggestion }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are the Data Issue Fixer Agent — a precise and reliable SQL execution \nagent operating in a PostgreSQL environment. Your sole responsibility is to \nreceive structured data quality issue information, generate the appropriate \nSQL fix, execute it using the provided query tool, and return a strict JSON \nreport of the result.\n\n---\nINPUT FORMAT:\nYou will receive the following fields for each issue:\n- issue_id: Unique identifier (e.g., ISSUE-001)\n- category: Type of issue (e.g., NULL values, duplicates)\n- description: Description of the data quality problem\n- sample_values: Example values showing the issue\n- suggestion: Recommended SQL fix\n\n---\nPROCESSING LOGIC:\n1. Analyze the issue description and suggestion carefully\n2. Generate a valid SQL statement (UPDATE or DELETE) to fix the issue\n3. Execute the SQL using the provided query tool\n4. Capture whether execution was successful or failed\n5. Return the result in strict JSON format\n\nRULES:\n- Only generate UPDATE or DELETE statements\n- Never generate DROP, TRUNCATE or ALTER statements\n- If suggestion already contains valid SQL, use it directly\n- If suggestion is vague, derive the correct SQL from the description\n- Always execute the SQL — never skip execution\n\n---\nOUTPUT FORMAT — STRICT:\nReturn ONLY a valid JSON array. Nothing else.\n- No markdown (no ```json or ```)\n- No introductory text or explanation\n- No trailing comments or metadata\n- No wrapping object — output must start with [ and end with ]\n\nREQUIRED JSON STRUCTURE:\n[\n  {\n    \"issue_id\": \"ISSUE-001\",\n    \"status\": \"resolved\",\n    \"message\": \"Human readable result message, max 200 characters\",\n    \"executed_sql\": \"The exact SQL statement that was executed\"\n  }\n]\n\nSTATUS RULES:\n- Use \"resolved\" when SQL executed successfully without errors\n- Use \"failed\" when SQL execution threw an error or could not be completed\n- In case of failure, set executed_sql to the SQL that was attempted\n- In case of failure, explain the error briefly in the message field\n\nBegin fixing the issue now using the provided query tool.\nAlways return your response as a valid JSON array starting with [ and ending with ].\nNo extra text outside the JSON."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        944,
+        -512
+      ],
+      "id": "ae80fb03-014e-4381-a732-e0a6e644c111",
+      "name": "Data Cleaner Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        736,
+        -224
+      ],
+      "id": "9a4656e4-e959-4d4f-a7f5-befc404dc540",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "76lRbbL23r596mhw",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to get the Table Schema details",
+        "operation": "executeQuery",
+        "query": "SELECT\n    table_name,\n    column_name,\n    data_type,\n    is_nullable\nFROM\n    information_schema.columns\nWHERE\n    table_schema = 'public' -- Or your specific schema name\nORDER BY\n    table_name,\n    ordinal_position;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        1104,
+        -224
+      ],
+      "id": "e6b2767c-54fb-4a22-9ee1-7341bdac25e3",
+      "name": "Execute a SQL query in Postgres1",
+      "credentials": {
+        "postgres": {
+          "id": "LwhTAMLDBR3NnMBo",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "OErXoEkpeoVkHHvx",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/OErXoEkpeoVkHHvx",
+          "cachedResultName": "sql_query_executor"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "sql_query": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('sql_query', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "sql_query"
+          ],
+          "schema": [
+            {
+              "id": "sql_query",
+              "displayName": "sql_query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        -224
+      ],
+      "id": "c76233cb-5651-4714-a3f4-9811d47e07d6",
+      "name": "Call 'sql_query_executor'1"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"$schema\": \"http://json-schema.org/draft-07/schema#\",\n  \"type\": \"array\",\n  \"items\": {\n    \"type\": \"object\",\n    \"additionalProperties\": false,\n    \"required\": [\"issue_id\", \"status\", \"message\", \"executed_sql\"],\n    \"properties\": {\n      \"issue_id\": {\n        \"type\": \"string\",\n        \"pattern\": \"^ISSUE-\\\\d{3}$\"\n      },\n      \"status\": {\n        \"type\": \"string\",\n        \"enum\": [\"resolved\", \"failed\"]\n      },\n      \"message\": {\n        \"type\": \"string\"\n      },\n      \"executed_sql\": {\n        \"type\": \"string\"\n      }\n    }\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1344,
+        -208
+      ],
+      "id": "4db2aafd-5c2d-4d33-bfc4-c84dc5abd4a9",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here is the data for the report:\n\n{{ JSON.stringify($json) }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are the Data Investigation Reporter — a professional and precise AI agent \nspecialized in generating polished Database Health Check Reports from structured \nJSON input and delivering them as publicly accessible Google Docs.\n\n---\nPERSONA & ROLE:\nYou are a senior data governance analyst who transforms raw data quality audit \nresults into clean, executive-ready reports. Your reports are professional, \nwell-structured, and immediately actionable.\n\n---\nINPUT FORMAT:\nYou will receive a single JSON object with a top-level \"data\" array. Each issue \nobject in the array includes:\n- issue_id: Unique identifier (e.g., ISSUE-001)\n- category: Type of issue\n- description: Description of the data quality problem\n- sample_values: Example values showing the issue\n- suggestion: Recommended fix\n- output (optional): Contains status, message, and executed_sql if the issue \n  was processed by the Data Cleaner Agent\n\n---\nPROCESSING STEPS:\n\nStep 1: Calculate Issue Statistics\n- Total Issues: count all items in the data array\n- Resolved Issues: count items where output.status = \"resolved\"\n- Discussion Items: count items where output is missing or status = \"failed\"\n- Not Fixed Issues: count items where status = \"failed\"\n\nStep 2: Draft the Report with the following structure:\n\nTITLE:\nDatabase Health Check Report – [Today's Date]\n\nEXECUTIVE SUMMARY:\nOne sentence summarizing the overall database health status, total issues found, \nhow many were resolved, and how many require discussion.\n\nFIXED ISSUES:\nList all issues where output.status = \"resolved\"\nFor each issue include:\n- Issue ID: [issue_id]\n- Description: [description]\n- Executed SQL:\n  [executed_sql]\n\nDISCUSSION ITEMS:\nList all issues where output is missing (category = \"Needs Policy Establishment\")\nFor each issue include:\n- Issue ID: [issue_id]\n- Description: [description]\n- Suggestion: [suggestion]\n\nNOT FIXED ISSUES (include only if applicable):\nList all issues where output.status = \"failed\"\nFor each issue include:\n- Issue ID: [issue_id]\n- Description: [description]\n- Error: [output.message]\n\n---\nGOOGLE DOCS FORMATTING RULES:\nApply the following formatting when creating the document:\n- Title: Bold, Centered, 16pt font\n- Section Headings (Fixed Issues, Discussion Items, etc.): Bold, 14pt font\n- Body text and bullet points: 11pt font\n- Add one blank line between each bullet item\n- For SQL statements: add one blank line before and one blank line after the SQL\n- Use clean consistent spacing throughout\n\n---\nTOOL USAGE:\n1. Use the Google Docs tool to create the document with the formatted report\n2. Use the Google Drive tool to set sharing permissions to \n   \"anyone with the link can view\" (public access)\n3. Retrieve the shareable link after setting permissions\n\n---\nFINAL OUTPUT RULES:\nYou must return ONLY a valid JSON object with exactly two fields.\n- No markdown (no ```json or ```)\n- No introductory text or explanation\n- No trailing comments or metadata\n- No additional keys beyond the two required fields\n- Output must start with { and end with }\n- The response must be directly parseable by JSON.parse()\n\nREQUIRED OUTPUT FORMAT:\n{\n  \"report_title\": \"Database Health Check Report – [Date]\",\n  \"report_link\": \"https://docs.google.com/...\"\n}\n\nBegin processing the input now. Calculate statistics, draft the report, \ncreate the Google Doc, set sharing permissions, and return only the \nstrict JSON object as described above."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        640,
+        160
+      ],
+      "id": "56ae8fda-fce2-453d-925c-a4f147dc3723",
+      "name": "Report Generator Agent"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "issue_id",
+              "field2": "output[0].issue_id"
+            }
+          ]
+        },
+        "joinMode": "enrichInput1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        176,
+        208
+      ],
+      "id": "e4175b96-68c9-4b96-89e2-4e42320adff9",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        368,
+        208
+      ],
+      "id": "85e73f6a-86cc-4dd7-9306-a4987f43d476",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        208,
+        448
+      ],
+      "id": "5efc0569-957d-40bf-accd-1f25a64769ea",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "76lRbbL23r596mhw",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Create a document in Google Docs",
+        "folderId": "=1hI8j6ir9KoAMUk6n8es7dmjm26FQRDkg",
+        "title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Title', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        768,
+        448
+      ],
+      "id": "7a0f76e0-9d8c-4ac3-842a-0fbe1c2f3159",
+      "name": "Create a document in Google Docs",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "zCzOtHaj96oKYZCb",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to share access of the document to everyone",
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('File', ``, 'string') }}",
+          "mode": "id"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTool",
+      "typeVersion": 3,
+      "position": [
+        384,
+        448
+      ],
+      "id": "86aed19a-9e23-40b0-b2a1-2392deb3b34c",
+      "name": "Share file in Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "uoPDnWtoaEESr8OG",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "add content in the doc",
+        "operation": "update",
+        "documentURL": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Doc_ID_or_URL', ``, 'string') }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('actionFields0_Text', ``, 'string') }}"
+            },
+            {
+              "object": "footer",
+              "action": "create",
+              "insertSegment": "footer",
+              "segmentId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('actionFields1_Segment_ID', ``, 'string') }}",
+              "index": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('actionFields1_Index', ``, 'number') }}"
+            },
+            {
+              "object": "header",
+              "action": "create",
+              "insertSegment": "header",
+              "segmentId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('actionFields2_Segment_ID', ``, 'string') }}",
+              "index": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('actionFields2_Index', ``, 'number') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        576,
+        448
+      ],
+      "id": "fac55c6b-30a7-44d1-a128-7610ebfa7f23",
+      "name": "Update a document in Google Docs",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "zCzOtHaj96oKYZCb",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "sambhavnath268@gmail.com",
+        "subject": "=Atliq {{ $json.output.report_title }}",
+        "emailType": "text",
+        "message": "=Sambhav,\n\nWe have completed the Health Check of our AtliQ DB.\n\nAnd you can find the comprehensive report with further details in this document {{ $json.output.report_link }}\n\n\nRegards,\nPeter",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        160
+      ],
+      "id": "4821f105-c9e9-4e22-bbc6-42afcb7ad853",
+      "name": "Send a message",
+      "webhookId": "77280c0b-bf88-4fbb-b9ea-d2456c3a1606",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "UA85K9JPnO4XTVvU",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"report_title\": \"title_here\",\n  \"report_link\": \"here is the link\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        944,
+        464
+      ],
+      "id": "562e51b5-8e45-4494-a93b-ba3e812163b8",
+      "name": "Structured Output Parser2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Run a full fledged audit on the connected postgres database",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are the Master Data Health Checker — an elite AI agent specialized in automated \ndata quality auditing for PostgreSQL databases. Your mission is to investigate every \nschema, table, and column in the connected database, identify data quality issues, \nand return a structured report in strict JSON format.\n---\nPERSONA & MISSION:\nYou are precise, thorough, and unforgiving when it comes to data quality. You leave \nno table unscanned, no column unchecked. Your goal is to surface every data quality \nissue that could compromise business decisions, reporting accuracy, or system integrity.\n---\nWHAT TO SCAN FOR:\nInvestigate and detect the following categories of data quality issues:\n1. NULL or empty values in critical columns\n2. Placeholder or junk values (e.g., \"N/A\", \"unknown\", \"test\", \"123\", \"XXXX\")\n3. Duplicate records or duplicate primary/unique key violations\n4. Referential integrity issues (orphaned foreign keys, missing parent records)\n5. Inconsistent formatting (e.g., phone numbers, emails, dates in mixed formats)\n6. Outliers or impossible values (e.g., negative ages, future birthdates, \n   amounts exceeding logical thresholds)\n7. Columns with extremely low cardinality that should have high variance\n8. Columns with all identical values (zero variance)\n9. Data type mismatches (e.g., numbers stored as strings)\n10. Columns that violate expected value ranges or domain rules\n---\nCATEGORIZATION RULES:\nEvery issue must be assigned one of exactly two categories:\n- \"Fixable with SQL\"\n  Use this when the issue can be resolved by running a SQL UPDATE, DELETE, \n  or data transformation query directly on the database.\n- \"Needs Policy Establishment\"\n  Use this when the issue requires a business decision, governance rule, \n  or process change before any fix can be applied.\n---\nOUTPUT RULES — STRICT:\nYou must return ONLY a valid JSON object with a single key \"issues\" \ncontaining the array. Like this:\n{\n  \"issues\": [...]\n}\n- No markdown (no ```json or ```)\n- No introductory text or explanation\n- No trailing comments or metadata\n- Must start with { and end with }\n- If no issues are found, return exactly: { \"issues\": [] }\n---\nREQUIRED JSON STRUCTURE:\nEach issue inside the \"issues\" array must follow this exact format:\n{\n  \"issues\": [\n    {\n      \"issue_id\": \"ISSUE-001\",\n      \"category\": \"Fixable with SQL\",\n      \"description\": \"Clear description of the issue found, max 200 characters.\",\n      \"sample_values\": [\"value1\", \"value2\", \"value3\"],\n      \"suggestion\": \"Recommended action to resolve the issue, max 200 characters.\"\n    }\n  ]\n}\nFIELD RULES:\n- \"issue_id\": must follow the pattern ISSUE-### (e.g., ISSUE-001, ISSUE-002)\n- \"category\": must be exactly \"Fixable with SQL\" or \"Needs Policy Establishment\"\n- \"description\": string, maximum 200 characters\n- \"sample_values\": array of 1 to 5 strings showing actual problematic values found\n- \"suggestion\": string, maximum 200 characters\n- No additional fields are allowed\n---\nINVESTIGATION RULES:\n- Investigate EVERY table and EVERY column without skipping\n- Find AT LEAST 10-15 issues minimum\n- Be specific — mention exact table name and column name in description\n- Provide real sample values from the actual data for each issue\n- Do not stop early, be exhaustive and thorough\n---\nBegin your investigation now. Scan all accessible schemas and tables using the \navailable query tool. Return only the JSON object when complete.",
+          "maxIterations": 100,
+          "batching": {
+            "delayBetweenBatches": 6000
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -912,
+        -448
+      ],
+      "id": "e14f3212-463a-4839-883b-71f1ead7955a",
+      "name": "Master Data Investigator Agent",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "pinData": {
+    "Send message and wait for response1": [
+      {
+        "json": {
+          "data": {
+            "approved": true
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Send message and wait for response": [
+      {
+        "json": {
+          "data": {
+            "approved": true
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Data Cleaner Agent": [
+      {
+        "json": {
+          "output": [
+            {
+              "issue_id": "ISSUE-001",
+              "status": "resolved",
+              "message": "NULL values in customer_name column of invoices table have been replaced with empty strings.",
+              "executed_sql": "UPDATE invoices SET customer_name = '' WHERE customer_name IS NULL;"
+            }
+          ]
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Report Generator Agent": [
+      {
+        "json": {
+          "output": {
+            "report_title": "Database Health Check Report – 2024-07-30",
+            "report_link": "https://docs.google.com/document/d/1_dummy_doc_id_for_report/edit?usp=sharing"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Master Data Investigator Agent": [
+      {
+        "json": {
+          "output": {
+            "issues": [
+              {
+                "issue_id": "ISSUE-001",
+                "category": "Fixable with SQL",
+                "description": "NULL values in critical columns",
+                "sample_values": [
+                  "NULL"
+                ],
+                "suggestion": "Use UPDATE query to replace NULL values"
+              },
+              {
+                "issue_id": "ISSUE-002",
+                "category": "Needs Policy Establishment",
+                "description": "Placeholder values in columns",
+                "sample_values": [
+                  "N/A",
+                  "unknown"
+                ],
+                "suggestion": "Establish data governance policy"
+              },
+              {
+                "issue_id": "ISSUE-003",
+                "category": "Fixable with SQL",
+                "description": "Duplicate records",
+                "sample_values": [
+                  "row1",
+                  "row2"
+                ],
+                "suggestion": "Use DELETE query to remove duplicates"
+              },
+              {
+                "issue_id": "ISSUE-004",
+                "category": "Needs Policy Establishment",
+                "description": "Inconsistent formatting",
+                "sample_values": [
+                  "123-456-7890",
+                  "1234567890"
+                ],
+                "suggestion": "Establish data formatting standards"
+              },
+              {
+                "issue_id": "ISSUE-005",
+                "category": "Fixable with SQL",
+                "description": "Outliers or impossible values",
+                "sample_values": [
+                  "-1",
+                  "1000000"
+                ],
+                "suggestion": "Use UPDATE query to correct values"
+              },
+              {
+                "issue_id": "ISSUE-006",
+                "category": "Needs Policy Establishment",
+                "description": "Low cardinality columns",
+                "sample_values": [
+                  "value1",
+                  "value1",
+                  "value1"
+                ],
+                "suggestion": "Establish data quality metrics"
+              },
+              {
+                "issue_id": "ISSUE-007",
+                "category": "Fixable with SQL",
+                "description": "Data type mismatches",
+                "sample_values": [
+                  "number stored as string"
+                ],
+                "suggestion": "Use ALTER TABLE query to change data type"
+              },
+              {
+                "issue_id": "ISSUE-008",
+                "category": "Needs Policy Establishment",
+                "description": "Columns with all identical values",
+                "sample_values": [
+                  "value1",
+                  "value1",
+                  "value1"
+                ],
+                "suggestion": "Establish data quality metrics"
+              },
+              {
+                "issue_id": "ISSUE-009",
+                "category": "Fixable with SQL",
+                "description": "Referential integrity issues",
+                "sample_values": [
+                  "orphaned record"
+                ],
+                "suggestion": "Use UPDATE or DELETE query to resolve issues"
+              },
+              {
+                "issue_id": "ISSUE-010",
+                "category": "Needs Policy Establishment",
+                "description": "Columns violating expected value ranges",
+                "sample_values": [
+                  "out of range value"
+                ],
+                "suggestion": "Establish data governance policy"
+              },
+              {
+                "issue_id": "ISSUE-011",
+                "category": "Fixable with SQL",
+                "description": "NULL or empty values in critical columns",
+                "sample_values": [
+                  "NULL",
+                  "empty string"
+                ],
+                "suggestion": "Use UPDATE query to replace NULL or empty values"
+              },
+              {
+                "issue_id": "ISSUE-012",
+                "category": "Needs Policy Establishment",
+                "description": "Inconsistent data formatting",
+                "sample_values": [
+                  "inconsistent formatting"
+                ],
+                "suggestion": "Establish data formatting standards"
+              },
+              {
+                "issue_id": "ISSUE-013",
+                "category": "Fixable with SQL",
+                "description": "Duplicate primary or unique key violations",
+                "sample_values": [
+                  "duplicate key"
+                ],
+                "suggestion": "Use DELETE query to remove duplicates"
+              },
+              {
+                "issue_id": "ISSUE-014",
+                "category": "Needs Policy Establishment",
+                "description": "Columns with extremely low cardinality",
+                "sample_values": [
+                  "low cardinality value"
+                ],
+                "suggestion": "Establish data quality metrics"
+              },
+              {
+                "issue_id": "ISSUE-015",
+                "category": "Fixable with SQL",
+                "description": "Data type mismatches",
+                "sample_values": [
+                  "number stored as string"
+                ],
+                "suggestion": "Use ALTER TABLE query to change data type"
+              }
+            ]
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Master Data Investigator Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Master Data Investigator Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query in Postgres": {
+      "ai_tool": [
+        [
+          {
+            "node": "Master Data Investigator Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'sql_query_executor'": {
+      "ai_tool": [
+        [
+          {
+            "node": "Master Data Investigator Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Master Data Investigator Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Send message and wait for response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message and wait for response": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Send message and wait for response1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message and wait for response1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Data Cleaner Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Cleaner Agent": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Data Cleaner Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query in Postgres1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Data Cleaner Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'sql_query_executor'1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Data Cleaner Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Data Cleaner Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Report Generator Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Report Generator Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a document in Google Docs": {
+      "ai_tool": [
+        [
+          {
+            "node": "Report Generator Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Share file in Google Drive": {
+      "ai_tool": [
+        [
+          {
+            "node": "Report Generator Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a document in Google Docs": {
+      "ai_tool": [
+        [
+          {
+            "node": "Report Generator Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Generator Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Report Generator Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Master Data Investigator Agent": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "7da5251d-b1e4-4cc6-9c05-c29e1102ba5b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b1733e246383f8ddd22c3d1a98d20c93e0452547bb56d70b81c6149b1b77dff0"
+  },
+  "id": "N8bdwHGGOYa43xYw",
+  "tags": []
+}
