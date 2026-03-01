@@ -1,4 +1,7 @@
 🚀 AI-Powered Data Governor System (n8n + SQL + AI Agents)
+## 📄 Executive Summary Output
+
+![Executive Summary](https://raw.githubusercontent.com/SambhavNath/N8N-workflow-/c67cda5aef3b028566ece9b1c157db96a1551b0b/Screenshot%202026-02-28%20163606.png)
 
 An automated Data Governance workflow built using n8n, PostgreSQL, AI Agents, and Google Workspace APIs.
 
